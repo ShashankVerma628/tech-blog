@@ -1,24 +1,25 @@
-import "../styles/blog.css";
+import "../styles/posts.css";
 import { Link } from "react-router-dom";
-import moment from "moment";
+import { excerpt, formatDate, readingTime } from "../utils/posts";
 
-const Blog = ({ blog }) => {
-  let date = moment(blog?.createdAt);
-  date = date.format("MMM Do, YYYY");
-
+// One row in a list of posts. The newest post on the home page is the "cover".
+const Blog = ({ blog, isCover = false }) => {
   return (
-    <Link to={`/blog/${blog?._id}`} className="blog-container">
-      <div className="blog-header">
-        <h3 className="blog-title">{blog?.title}</h3>
-        <p className="blog-details">
-          <span className="blog-author">Posted By : {blog?.username}</span>
-          <span className="blg-date">{date}</span>
+    <article className={isCover ? "post cover" : "post"}>
+      <div className="margin-note">
+        <p className="post-author">{blog.username}</p>
+        <p>
+          <time dateTime={blog.createdAt}>{formatDate(blog.createdAt)}</time>
         </p>
+        <p>{readingTime(blog.content)}</p>
       </div>
-      <div className="blog-content-container">
-        <p className="blog-content">{blog?.content}</p>
+      <div className="post-main">
+        <h2>
+          <Link to={`/blog/${blog._id}`}>{blog.title}</Link>
+        </h2>
+        <p>{excerpt(blog.content, isCover ? 280 : 180)}</p>
       </div>
-    </Link>
+    </article>
   );
 };
 

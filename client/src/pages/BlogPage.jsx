@@ -1,64 +1,55 @@
-import "../styles/blogPage.css";
-
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { BlogDetails, Comment } from "../components";
-
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { BlogDetails, Comments, Notice } from "../components";
 import { useAppContext } from "../context/appContext";
+import usePageTitle from "../utils/usePageTitle";
 
 const BlogPage = () => {
-  const [comments, setComments] = useState([]);
-  const [showComments, setShowComments] = useState(false);
-
-  const { getSingleBlog, singleBlog, getComments } = useAppContext();
-
   const { id } = useParams();
+  const { getSingleBlog, singleBlog, singleBlogStatus } = useAppContext();
+  usePageTitle(singleBlog?.title);
 
   useEffect(() => {
     getSingleBlog(id);
-  }, []);
+  }, [getSingleBlog, id]);
 
-  const handleViewComment = () => {
-    setShowComments(true);
-    (async () => {
-      // console.log(await getComments(id));
-      setComments(await getComments(id));
-    })();
-  };
+  if (singleBlogStatus === "missing") {
+    return (
+      <div className="container">
+        <Notice as="h1" title="This post does not exist">
+          It may have been deleted. <Link to="/">See all posts</Link>
+        </Notice>
+      </div>
+    );
+  }
+
+  if (singleBlogStatus === "error") {
+    return (
+      <div className="container">
+        <Notice
+          as="h1"
+          title="The post did not load"
+          onRetry={() => getSingleBlog(id)}
+        >
+          The server took too long to answer. It may work on a second try.
+        </Notice>
+      </div>
+    );
+  }
+
+  // singleBlog can still be the previous post on the first render
+  if (singleBlog?._id !== id) {
+    return (
+      <p className="container page-status" role="status">
+        Loading post…
+      </p>
+    );
+  }
 
   return (
-    <div className="dashboard-page-wrapper page-wrapper">
-      <div className="blogs-wrapper">
-        <BlogDetails blog={singleBlog} />
-      </div>
-      <div className="comment-btn-container">
-        <Link className="btn" to={`/add-comment/${id}`}>
-          Add Comment
-        </Link>
-      </div>
-      <div className="comments-wrapper">
-        {showComments ? (
-          <h3>
-            {comments?.length} comment{comments?.length > 1 ? "s" : ""} found
-          </h3>
-        ) : (
-          ""
-        )}
-        <span>
-          <button
-            type="button"
-            onClick={handleViewComment}
-            className="view-comment-btn btn"
-          >
-            View Comments
-          </button>
-        </span>
-        <div className="comments-container">
-          {comments?.map((item) => (
-            <Comment key={item?._id} comment={item} />
-          ))}
-        </div>
-      </div>
+    <div className="container">
+      <BlogDetails blog={singleBlog} />
+      <Comments blogId={id} />
     </div>
   );
 };

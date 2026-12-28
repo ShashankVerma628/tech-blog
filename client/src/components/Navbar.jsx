@@ -1,26 +1,22 @@
-import "../styles/navbar.css";
-import { Link } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 
-import { FaAngleDown } from "react-icons/fa";
+const links = [
+  { to: "/", label: "Home" },
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/contact-us", label: "Contact" },
+];
+
 const Navbar = () => {
   return (
-    <nav className="navbar">
-      <ul className="navbar-list">
-        <li className="navbar-item">
-          <Link to="/" className="navbar-link active">
-            Home
-          </Link>
-        </li>
-        <li className="navbar-item">
-          <Link to="/dashboard" className="navbar-link">
-            Dashboard
-          </Link>
-        </li>
-        <li className="navbar-item">
-          <Link to="/contact-us" className="navbar-link">
-            Contact Us
-          </Link>
-        </li>
+    <nav className="navbar" aria-label="Main">
+      <ul>
+        {links.map(({ to, label }) => (
+          <li key={to}>
+            <NavLink to={to} end>
+              {label}
+            </NavLink>
+          </li>
+        ))}
       </ul>
     </nav>
   );

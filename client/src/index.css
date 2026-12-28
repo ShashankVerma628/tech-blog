@@ -1,23 +1,276 @@
+:root {
+  --ink: #1f2a2c;
+  --muted: #5a686b;
+  --line: #d5dddb;
+  --code: #eef3f1;
+  --cover: #12443a;
+  --cover-soft: #c4dad2;
+  --highlight: #ffe07a;
+  --danger: #a5281b;
+
+  --read: "Bitter", Georgia, serif;
+  --ui: "Libre Franklin", "Segoe UI", Arial, sans-serif;
+  --mono: Consolas, "SF Mono", Menlo, monospace;
+
+  /* the side column that holds author, date and actions */
+  --margin: 168px;
+  --gap: 48px;
+}
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-    overflow: hidden;
+  font-family: var(--ui);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: #fff;
+  overflow-wrap: break-word;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2 {
+  font-family: var(--read);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: 1.375rem;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
 a {
-    text-decoration: none;
+  color: var(--cover);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
 
-.page-container {
-    overflow-x: hidden;
-    overflow-y: auto;
-    height: calc(80vh - 100px);
+/* links get marked like a line in a textbook */
+a:hover,
+.text-btn:hover {
+  background: var(--highlight);
 }
 
-.page-wrapper {
-    padding: 0 2em;
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--highlight);
+}
+
+::selection {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.container {
+  width: 100%;
+  max-width: 976px;
+  margin: 0 auto;
+  padding-left: 32px;
+  padding-right: 32px;
+}
+
+.page {
+  flex: 1;
+  padding-bottom: 80px;
+}
+
+.page:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.page > .narrow {
+  padding-top: 56px;
+}
+
+/* lines up with the text column of the posts */
+.narrow > * {
+  margin-left: calc(var(--margin) + var(--gap));
+  max-width: 640px;
+}
+
+.page-intro {
+  margin-top: 12px;
+}
+
+.page-status {
+  padding-top: 56px;
+  color: var(--muted);
+}
+
+.with-margin {
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, 680px);
+  column-gap: var(--gap);
+}
+
+.margin-note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.post-author {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--cover);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #0b2f28;
+}
+
+.btn:disabled {
+  background: var(--muted);
+  cursor: default;
+}
+
+.text-btn {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--cover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.text-btn.danger {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: var(--ink);
+}
+
+.confirm p {
+  flex-basis: 100%;
+}
+
+.contact-list {
+  margin-top: 32px;
+}
+
+.contact-list dt {
+  font-weight: 600;
+}
+
+.contact-list dd {
+  margin-bottom: 24px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -80px;
+  z-index: 2;
+  padding: 10px 16px;
+  background: var(--highlight);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --margin: 128px;
+    --gap: 32px;
+  }
+
+  .narrow > * {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  .container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .page > .narrow {
+    padding-top: 36px;
+  }
+
+  .with-margin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the side note becomes a line above the text */
+  .margin-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+  }
+
+  .margin-note .actions {
+    flex-basis: 100%;
+    margin-top: 4px;
+  }
 }

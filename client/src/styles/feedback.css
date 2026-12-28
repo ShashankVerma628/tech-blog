@@ -1,0 +1,47 @@
+.alert {
+  padding: 10px 14px;
+  border-left: 4px solid var(--danger);
+  background: #fbecea;
+  color: #7d1c12;
+}
+
+.toast-area {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: 3px;
+  background: var(--highlight);
+  font-weight: 600;
+}
+
+.toast.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.notice {
+  max-width: 560px;
+  padding: 72px 0 40px;
+}
+
+.narrow > .notice {
+  padding-top: 32px;
+}
+
+.notice p {
+  margin-top: 12px;
+}
+
+.notice .btn {
+  margin-top: 24px;
+}

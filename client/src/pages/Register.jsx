@@ -1,91 +1,62 @@
-import "../styles/button.css";
-import "../styles/register.css";
-import "../styles/form.css";
-
-import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-
-import { FormInput, Alert } from "../components";
-
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { Alert, FormInput } from "../components";
 import { useAppContext } from "../context/appContext";
+import { registerRules } from "../utils/rules";
+import useForm from "../utils/useForm";
+import usePageTitle from "../utils/usePageTitle";
 
 const Register = () => {
-  const navigate = useNavigate();
-  const [values, setValues] = useState({
-    username: "",
-    email: "",
-    password: "",
-  });
+  const { registerUser, isSaving, user } = useAppContext();
+  const { state } = useLocation();
+  const { values, field, validate } = useForm(
+    { username: "", email: "", password: "" },
+    registerRules
+  );
+  usePageTitle("Register");
 
-  const { displayAlert, showAlert, isLoading, user, registerUser } =
-    useAppContext();
-
-  const handleInputChange = (e) => {
-    setValues({ ...values, [e.target.name]: e.target.value });
-    // console.log(e.target.name, e.target.value);
-  };
+  if (user) return <Navigate to={state?.from || "/dashboard"} replace />;
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const { username, email, password } = values;
-    if (!username || !email || !password) {
-      displayAlert();
-    }
-    registerUser(values);
+    if (validate()) registerUser(values);
   };
 
-  useEffect(() => {
-    if (user) {
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 3000);
-    }
-  }, [user, navigate]);
-
   return (
-    <div className="register-page-wrapper">
-      <div className="form-wrapper">
-        <form className="form-container">
-          <h3 className="form-title">Register</h3>
-          {showAlert && <Alert />}
-          <FormInput
-            name="username"
-            labelText="Username"
-            onChange={handleInputChange}
-            placeholder="Please enter username"
-            type="text"
-            value={values.username}
-          />
-          <FormInput
-            name="email"
-            labelText="Email"
-            onChange={handleInputChange}
-            placeholder="Please enter Email"
-            type="text"
-            value={values.email}
-          />
-          <FormInput
-            name="password"
-            labelText="Password"
-            onChange={handleInputChange}
-            placeholder="Please enter password"
-            type="password"
-            value={values.password}
-          />
-          <div className="submit-btn-container">
-            <button
-              disabled={isLoading ? true : false}
-              className="btn"
-              onClick={handleSubmit}
-            >
-              Register
-            </button>
-            <p className="login-link-para">
-              Already have an account? <Link to="/login">Login</Link>
-            </p>
-          </div>
-        </form>
-      </div>
+    <div className="container narrow">
+      <h1>Register</h1>
+      <form className="form short" onSubmit={handleSubmit} noValidate>
+        <Alert />
+        <FormInput
+          labelText="Username"
+          autoComplete="username"
+          hint="Shown next to your posts and comments."
+          {...field("username")}
+        />
+        <FormInput
+          labelText="Email"
+          type="email"
+          autoComplete="email"
+          {...field("email")}
+        />
+        <FormInput
+          labelText="Password"
+          type="password"
+          autoComplete="new-password"
+          hint="At least 5 characters."
+          {...field("password")}
+        />
+        <div className="form-actions">
+          <button className="btn" type="submit" disabled={isSaving}>
+            {isSaving ? "Creating account…" : "Create account"}
+          </button>
+        </div>
+        <p>
+          Already have an account?{" "}
+          <Link to="/login" state={state}>
+            Log in
+          </Link>
+        </p>
+      </form>
     </div>
   );
 };

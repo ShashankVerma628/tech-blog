@@ -1,67 +1,58 @@
-import "../styles/commentPage.css";
-import { useState } from "react";
-import { Alert } from "../components";
-import { useParams, useNavigate } from "react-router-dom";
-
+import { useEffect } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Alert, FormInput } from "../components";
 import { useAppContext } from "../context/appContext";
+import { commentRules } from "../utils/rules";
+import useForm from "../utils/useForm";
+import usePageTitle from "../utils/usePageTitle";
 
 const CommentPage = () => {
-  const [commentContent, setCommentContent] = useState("");
-
-  const { showAlert, addComment, displayAlert } = useAppContext();
-
-  const navigate = useNavigate();
-
   const { blogId } = useParams();
+  const navigate = useNavigate();
+  const { addComment, isSaving, singleBlog, getSingleBlog } = useAppContext();
+  const { values, field, validate } = useForm({ comment: "" }, commentRules);
+  usePageTitle("Add a comment");
 
-  const handleCommentInputChange = (e) => {
-    setCommentContent(e.target.value);
-  };
+  // the post is only missing when this page was opened directly
+  const blog = singleBlog?._id === blogId ? singleBlog : null;
+  const needsBlog = !blog;
+  useEffect(() => {
+    if (needsBlog) getSingleBlog(blogId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blogId]);
 
-  const clearForm = () => {
-    setCommentContent("");
-  };
-
-  const handleCommentSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const comment = {
-      commentContent,
-      blogId,
-    };
-
-    if (!commentContent) {
-      displayAlert();
-    } else {
-      addComment(comment);
-      clearForm();
-      setTimeout(() => {
-        navigate(`/blog/${blogId}`);
-      }, 4000);
-    }
+    if (!validate()) return;
+    const added = await addComment({ commentContent: values.comment, blogId });
+    if (added) navigate(`/blog/${blogId}`);
   };
 
   return (
-    <div className="comment-page-wrapper page-wrapper">
-      <h2 className="page-title">Add Comment</h2>
-      <div className="blog-comment-container">
-        {showAlert && <Alert />}
-        <form className="comment-form">
-          <div className="comment-input-container">
-            <label htmlFor="comment"> Add a Comment</label>
-            <textarea
-              placeholder="Please enter a comment..."
-              name="comment"
-              id="comment"
-              rows="2"
-              onChange={handleCommentInputChange}
-              value={commentContent}
-            ></textarea>
-          </div>
-          <button type="submit" onClick={handleCommentSubmit} className="btn">
-            Add Comment
+    <div className="container narrow">
+      <h1>Add a comment</h1>
+      {blog && (
+        <p className="page-intro">
+          On <Link to={`/blog/${blogId}`}>{blog.title}</Link>
+        </p>
+      )}
+      <form className="form" onSubmit={handleSubmit} noValidate>
+        <Alert />
+        <FormInput
+          labelText="Your comment"
+          multiline
+          rows="6"
+          {...field("comment")}
+        />
+        <div className="form-actions">
+          <button className="btn" type="submit" disabled={isSaving}>
+            Add comment
           </button>
-        </form>
-      </div>
+          <Link className="text-btn" to={`/blog/${blogId}`}>
+            Cancel
+          </Link>
+        </div>
+      </form>
     </div>
   );
 };

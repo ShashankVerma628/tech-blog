@@ -1,0 +1,103 @@
+.post {
+  display: grid;
+  grid-template-columns: var(--margin) minmax(0, 680px);
+  column-gap: var(--gap);
+}
+
+.post h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.post-main > p {
+  margin-top: 8px;
+}
+
+.post-list .post {
+  padding: 32px 0;
+}
+
+.post-list .post + .post {
+  border-top: 1px solid var(--line);
+}
+
+/* first line of the note sits on the same line as the title */
+.post-list .margin-note {
+  padding-top: 5px;
+}
+
+.post-list {
+  margin-top: 16px;
+}
+
+/* the newest post, printed on the cover */
+.cover {
+  padding: 56px max(32px, calc((100% - 912px) / 2)) 64px;
+  background: var(--cover);
+  color: #fff;
+}
+
+.cover .margin-note {
+  padding-top: 12px;
+  color: var(--cover-soft);
+}
+
+.cover .post-author {
+  color: #fff;
+}
+
+.cover h2 {
+  font-size: 2.75rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.cover h2 a:hover {
+  color: var(--ink);
+}
+
+.cover h2 a:focus-visible {
+  outline-color: var(--highlight);
+  box-shadow: none;
+}
+
+.cover .post-main > p {
+  margin-top: 20px;
+  font-size: 1.125rem;
+  color: var(--cover-soft);
+}
+
+.cover-loading {
+  min-height: 300px;
+  padding-top: 56px;
+  background: var(--cover);
+  color: var(--cover-soft);
+}
+
+@media (max-width: 860px) {
+  .cover h2 {
+    font-size: 2.125rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .post {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post .margin-note {
+    padding: 0 0 8px;
+  }
+
+  .post-list .post {
+    padding: 24px 0;
+  }
+
+  .cover {
+    padding: 28px 20px 40px;
+  }
+
+  .cover h2 {
+    font-size: 1.875rem;
+  }
+}

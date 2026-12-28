@@ -1,0 +1,85 @@
+.article {
+  padding-top: 64px;
+}
+
+.article h1 {
+  grid-column: 2;
+  margin-bottom: 32px;
+  font-size: 2.75rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.article .margin-note {
+  grid-column: 1;
+  padding-top: 5px;
+}
+
+.post-body {
+  font-family: var(--read);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.post-body > * + * {
+  margin-top: 1.25em;
+}
+
+/* keep single line breaks the author typed */
+.post-body p {
+  white-space: pre-line;
+}
+
+.post-body code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.post-body p code {
+  padding: 0.1em 0.3em;
+  background: var(--code);
+}
+
+.post-body pre {
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-left: 4px solid var(--cover);
+  background: var(--code);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.post-body pre code {
+  font-size: 1em;
+}
+
+@media (max-width: 860px) {
+  .article {
+    padding-top: 48px;
+  }
+
+  .article h1 {
+    font-size: 2.125rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .article {
+    padding-top: 28px;
+  }
+
+  .article h1,
+  .article .margin-note {
+    grid-column: 1;
+  }
+
+  .article h1 {
+    margin-bottom: 12px;
+    font-size: 1.875rem;
+  }
+
+  .post-body {
+    margin-top: 24px;
+    font-size: 1.0625rem;
+  }
+}

@@ -1,0 +1,43 @@
+.comments {
+  margin-top: 72px;
+  padding-top: 32px;
+  border-top: 4px solid var(--cover);
+}
+
+.comments-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  /* ends where the text column ends */
+  max-width: calc(var(--margin) + var(--gap) + 680px);
+  margin-bottom: 16px;
+}
+
+.comments-note {
+  color: var(--muted);
+}
+
+.comment {
+  padding: 24px 0;
+}
+
+.comment + .comment {
+  border-top: 1px solid var(--line);
+}
+
+.comment-text {
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .comments {
+    margin-top: 48px;
+    padding-top: 24px;
+  }
+
+  .comment .margin-note {
+    margin-bottom: 6px;
+  }
+}
