@@ -1,51 +1,41 @@
-import "../styles/blog.css";
-import moment from "moment";
-import { FaEdit, FaTrash } from "react-icons/fa";
-
+import "../styles/article.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useAppContext } from "../context/appContext";
+import { formatDate, readingTime } from "../utils/posts";
+import ConfirmDelete from "./ConfirmDelete";
+import PostBody from "./PostBody";
 
 const BlogDetails = ({ blog }) => {
-  const { deleteBlog } = useAppContext();
-
+  const { user, deleteBlog } = useAppContext();
   const navigate = useNavigate();
 
-  const user = JSON.parse(localStorage.getItem("user"));
+  // usernames are unique, and the register response has no _id to compare
+  const isAuthor = user?.username === blog.username;
 
-  let date = moment(blog?.createdAt);
-  date = date.format("MMM Do, YYYY");
-
-  const handleBlogDelete = () => {
-    deleteBlog(blog?._id);
-
-    setTimeout(() => {
-      navigate("/dashboard");
-    }, 2000);
+  const handleDelete = async () => {
+    if (await deleteBlog(blog._id)) navigate("/dashboard");
   };
 
   return (
-    <div className="blog-container">
-      <div className="blog-header">
-        <h3 className="blog-title">{blog?.title}</h3>
-        {user?._id === blog?.createdBy && user?.username === blog?.username ? (
-          <>
-            <Link to={`/blog/edit-blog/${blog?._id}`}>
-              <FaEdit />
-            </Link>
-            <button type="button" className="btn" onClick={handleBlogDelete}>
-              <FaTrash />
-            </button>
-          </>
-        ) : null}
-        <p className="blog-details">
-          <span className="blog-author">Posted By : {blog?.username}</span>
-          <span className="blg-date">{date}</span>
+    <article className="article with-margin">
+      <h1>{blog.title}</h1>
+      <div className="margin-note">
+        <p className="post-author">{blog.username}</p>
+        <p>
+          <time dateTime={blog.createdAt}>{formatDate(blog.createdAt)}</time>
         </p>
+        <p>{readingTime(blog.content)}</p>
+        {isAuthor && (
+          <div className="actions">
+            <Link className="text-btn" to={`/blog/edit-blog/${blog._id}`}>
+              Edit<span className="sr-only"> post</span>
+            </Link>
+            <ConfirmDelete item="post" onConfirm={handleDelete} />
+          </div>
+        )}
       </div>
-      <div className="blog-content-container">
-        <p className="blog-content">{blog?.content}</p>
-      </div>
-    </div>
+      <PostBody content={blog.content} />
+    </article>
   );
 };
 

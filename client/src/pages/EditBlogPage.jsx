@@ -1,91 +1,73 @@
+import { useEffect } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { BlogForm, Notice } from "../components";
 import { useAppContext } from "../context/appContext";
-import { Alert, FormInput } from "../components";
-import { useEffect, useState } from "react";
-
-import { useParams, useNavigate } from "react-router-dom";
+import usePageTitle from "../utils/usePageTitle";
 
 const EditBlogPage = () => {
   const { blogId } = useParams();
-
-  const {
-    showAlert,
-    isLoading,
-    singleBlog,
-    editBlog,
-    getSingleBlog,
-    displayAlert,
-  } = useAppContext();
-
   const navigate = useNavigate();
-
-  const [values, setValues] = useState({
-    title: singleBlog?.title,
-    content: singleBlog?.content,
-  });
+  const { user, singleBlog, singleBlogStatus, editBlog, getSingleBlog } =
+    useAppContext();
+  usePageTitle("Edit post");
 
   useEffect(() => {
     getSingleBlog(blogId);
-  }, []);
+  }, [getSingleBlog, blogId]);
 
-  const handleInputChange = (e) => {
-    setValues({ ...values, [e.target.name]: e.target.value });
+  const handleEdit = async (values) => {
+    const saved = await editBlog(blogId, values);
+    if (saved) navigate(`/blog/${blogId}`);
+    return saved;
   };
 
-  const clearForm = () => {
-    setValues({ title: "", content: "" });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const { title, content } = values;
-
-    if (!title || !content) {
-      displayAlert();
-    } else {
-      editBlog(blogId, values);
-      clearForm();
-      setTimeout(() => {
-        navigate(`/blog/${blogId}`);
-      }, 4000);
+  const renderContent = () => {
+    if (singleBlogStatus === "missing") {
+      return (
+        <Notice title="This post does not exist">
+          It may have been deleted.{" "}
+          <Link to="/dashboard">Go to your dashboard</Link>
+        </Notice>
+      );
     }
+    if (singleBlogStatus === "error") {
+      return (
+        <Notice
+          title="The post did not load"
+          onRetry={() => getSingleBlog(blogId)}
+        >
+          The server took too long to answer. It may work on a second try.
+        </Notice>
+      );
+    }
+    if (singleBlogStatus === "loading" || singleBlog?._id !== blogId) {
+      return <p role="status">Loading post…</p>;
+    }
+    if (singleBlog.username !== user.username) {
+      return (
+        <Notice title="You cannot edit this post">
+          Only {singleBlog.username} can change it.{" "}
+          <Link to={`/blog/${blogId}`}>Read the post</Link>
+        </Notice>
+      );
+    }
+    return (
+      <BlogForm
+        blog={singleBlog}
+        submitText="Save changes"
+        onSubmit={handleEdit}
+      >
+        <Link className="text-btn" to={`/blog/${blogId}`}>
+          Cancel
+        </Link>
+      </BlogForm>
+    );
   };
 
   return (
-    <div className="dashboard-page-wrapper page-wrapper">
-      <div className="add-blog-container">
-        <div className="form-wrapper">
-          <form className="form-container">
-            <h3 className="form-title">Edit Blog</h3>
-            {showAlert && <Alert />}
-            {/* Blog Title */}
-            <FormInput
-              name="title"
-              labelText="Blog Title"
-              onChange={handleInputChange}
-              placeholder="Please enter Blog title"
-              type="text"
-              value={values.title}
-            />
-            {/* Blog Content */}
-            <div className="form-input">
-              <label htmlFor="content">Blog Content</label>
-              <textarea
-                onChange={handleInputChange}
-                name="content"
-                cols="30"
-                placeholder="Please enter blog content"
-                rows="6"
-                value={values.content}
-              ></textarea>
-            </div>
-            <div className="submit-btn-container">
-              <button className="btn" type="button" onClick={handleSubmit}>
-                Submit
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
+    <div className="container narrow">
+      <h1>Edit post</h1>
+      {renderContent()}
     </div>
   );
 };

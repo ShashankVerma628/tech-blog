@@ -9,22 +9,19 @@ const Navigation = () => {
   const { user, logOutUser } = useAppContext();
   return (
     <header className="site-header">
-      <Logo />
-      <Navbar />
-
-      {user == null ? (
-        <Link to="/login" className="header-link btn">
-          Login
-        </Link>
-      ) : (
-        <button
-          onClick={() => logOutUser()}
-          type="button"
-          className="header-link btn"
-        >
-          Logout
-        </button>
-      )}
+      <div className="container">
+        <Logo />
+        <Navbar />
+        {user ? (
+          <button type="button" className="header-action" onClick={logOutUser}>
+            Log out
+          </button>
+        ) : (
+          <Link to="/login" className="header-action">
+            Log in
+          </Link>
+        )}
+      </div>
     </header>
   );
 };

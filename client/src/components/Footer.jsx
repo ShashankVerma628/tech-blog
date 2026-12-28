@@ -1,9 +1,9 @@
-import "../styles/footer.css";
-
 const Footer = () => {
   return (
-    <footer className="footer-container">
-      <p>All Rights Reserved. &copy; Tech Blog!</p>
+    <footer className="site-footer">
+      <div className="container">
+        <p>&copy; Tech Blog. All rights reserved.</p>
+      </div>
     </footer>
   );
 };
